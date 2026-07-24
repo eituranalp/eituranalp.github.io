@@ -1,0 +1,386 @@
+/* =========================================================
+   Stacks — "The Charging Desk"
+   A library catalog reinterpreted: catalog cards, typed call
+   numbers, spine labels, and the date-due slip as signature.
+   Palette: cool archival paper, ink, oxblood stamp, catalog green.
+   ========================================================= */
+
+:root {
+  --paper: #fbfbf8;
+  --card: #ffffff;
+  --ink: #1b1a17;
+  --ink-2: #3c3a34;
+  --muted: #78756d;
+  --rule: #e4e1d9;
+  --rule-2: #d7d3c8;
+
+  --oxblood: #9e2b2b;
+  --oxblood-tint: #f4e7e5;
+  --green: #2f5a47;
+  --green-tint: #e6efe9;
+
+  --font-serif: Georgia, "Times New Roman", "Iowan Old Style", serif;
+  --font-mono: "Courier New", "Courier", ui-monospace, monospace;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+  --radius: 2px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h2, h3 { margin: 0; }
+
+/* ---- Buttons ---- */
+.btn {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.btn-primary { background: var(--ink); color: var(--paper); }
+.btn-primary:hover { background: #35332c; }
+.btn-ghost { background: transparent; border-color: var(--rule-2); color: var(--ink); }
+.btn-ghost:hover { border-color: var(--ink); }
+.btn-danger { background: transparent; color: var(--oxblood); }
+.btn-danger:hover { background: var(--oxblood-tint); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* ---- Top bar: ledger header ---- */
+.topbar {
+  background: var(--paper);
+  border-bottom: 3px double var(--ink);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.topbar-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px 24px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--ink); }
+.brand-name { font-family: var(--font-serif); font-size: 24px; font-weight: 700; }
+.brand-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--oxblood);
+}
+
+/* ---- View containers ---- */
+#view-browse,
+#view-detail,
+#view-form {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 28px 24px 56px;
+}
+
+/* ---- Data tools ---- */
+#data-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+
+/* ---- Ledger summary (replaces KPI cards) ---- */
+#stats-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--rule);
+}
+.ledger-label { font-family: var(--font-serif); font-style: italic; font-size: 20px; color: var(--ink); }
+.ledger-figures { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+.ledger-figures b { color: var(--ink); font-weight: 700; }
+.ledger-figures i { margin: 0 8px; color: var(--rule-2); font-style: normal; }
+.ledger-figures .ledger-overdue { color: var(--oxblood); }
+
+/* ---- Controls ---- */
+#controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 16px;
+}
+#search {
+  flex: 1;
+  min-width: 220px;
+  padding: 11px 14px;
+  font: inherit;
+  font-size: 15px;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+}
+select {
+  padding: 11px 12px;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px rgba(27, 26, 23, 0.12);
+}
+#book-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+
+/* ---- Catalog list + cards ---- */
+#book-list { display: flex; flex-direction: column; }
+
+.book-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 8px;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.book-card:hover { background: #f3f1ea; }
+
+/* Spine label (call number) — replaces initials monogram */
+.spine {
+  width: 46px;
+  flex-shrink: 0;
+  align-self: stretch;
+  min-height: 66px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px;
+  background: var(--ink);
+  color: var(--paper);
+  border-top: 4px solid var(--oxblood);
+  border-radius: 1px;
+  font-family: var(--font-mono);
+  line-height: 1.1;
+}
+.spine-cls { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; }
+.spine-cutter { font-size: 11px; }
+.spine-year { font-size: 10px; color: #b8b4a8; margin-top: 3px; }
+.spine-lg {
+  width: 120px;
+  min-height: 168px;
+  padding: 22px 10px;
+  gap: 5px;
+  border-top-width: 6px;
+}
+.spine-lg .spine-cls { font-size: 24px; }
+.spine-lg .spine-cutter { font-size: 19px; }
+.spine-lg .spine-year { font-size: 13px; margin-top: 6px; }
+
+.book-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.book-title { font-family: var(--font-serif); font-size: 20px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.book-card:hover .book-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.book-author { font-size: 14px; color: var(--muted); }
+.book-callno { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.02em; color: var(--muted); margin-top: 4px; }
+
+/* ---- Status stamps (the signature system) ---- */
+.stamp {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 5px 9px;
+  border: 2px solid;
+  border-radius: 2px;
+  white-space: nowrap;
+  transform: rotate(-3deg);
+}
+.stamp-available { color: var(--green); border-color: var(--green); background: var(--green-tint); }
+.stamp-out { color: var(--muted); border-color: var(--rule-2); background: #f1efe9; }
+.stamp-overdue { color: var(--oxblood); border-color: var(--oxblood); background: var(--oxblood-tint); }
+.book-status { flex-shrink: 0; }
+
+/* ---- Detail view ---- */
+.backlink {
+  display: inline-block;
+  margin-bottom: 24px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+}
+.backlink:hover { color: var(--ink); }
+
+.detail-grid { display: flex; gap: 44px; align-items: flex-start; }
+.detail-left { width: 120px; flex-shrink: 0; display: flex; flex-direction: column; gap: 18px; }
+.detail-actions { display: flex; flex-direction: column; gap: 8px; }
+.detail-actions .btn { width: 100%; }
+
+.detail-right { flex: 1; min-width: 0; }
+.detail-right h2 {
+  font-family: var(--font-serif);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.detail-author { font-size: 16px; color: var(--muted); margin: 0 0 16px; }
+.detail-stamp { margin: 0 0 22px; }
+
+.catalog {
+  margin: 0 0 22px;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 24px;
+}
+.catalog div { display: flex; flex-direction: column; gap: 3px; }
+.catalog dt { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.catalog dd { margin: 0; font-family: var(--font-mono); font-size: 14px; color: var(--ink); }
+
+.detail-desc { font-family: var(--font-serif); font-size: 16px; line-height: 1.7; color: var(--ink-2); }
+
+/* ---- Date-due slip (signature) ---- */
+#borrow-section { margin-top: 34px; }
+.slip {
+  max-width: 360px;
+  background: #fffef9;
+  border: 1px solid var(--rule-2);
+  border-radius: 2px;
+  box-shadow: 2px 2px 0 var(--rule);
+}
+.slip-head {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--paper);
+  background: var(--ink);
+  padding: 8px;
+}
+.slip-form, .slip-charged { padding: 20px; }
+.slip-form label {
+  display: block;
+  margin-bottom: 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.slip-form input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px 11px;
+  font: inherit;
+  font-size: 15px;
+  border: 1px solid var(--rule-2);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+}
+.slip-form .btn, .slip-charged .btn { width: 100%; margin-top: 4px; }
+
+.date-stamp {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--oxblood);
+  border: 2px solid var(--oxblood);
+  border-radius: 2px;
+  padding: 6px 12px;
+  transform: rotate(-4deg);
+}
+.slip-borrower { font-size: 14px; color: var(--ink-2); margin: 18px 0; }
+.slip-borrower strong { color: var(--ink); }
+.overdue-flag { color: var(--oxblood); font-weight: 700; }
+
+/* ---- Form view ---- */
+#form-heading { font-family: var(--font-serif); font-size: 30px; font-weight: 700; margin-bottom: 24px; }
+#book-form { max-width: 520px; }
+#book-form label {
+  display: block;
+  margin-bottom: 18px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+#book-form input,
+#book-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 11px 13px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--ink);
+  border: 1px solid var(--rule-2);
+  border-radius: 2px;
+  background: var(--card);
+}
+#book-form textarea { min-height: 110px; resize: vertical; }
+
+.empty { font-family: var(--font-serif); font-style: italic; font-size: 17px; color: var(--muted); text-align: center; padding: 56px 0; }
+
+/* ---- Responsive ---- */
+@media (max-width: 640px) {
+  .detail-grid { flex-direction: column; }
+  .detail-left { width: auto; flex-direction: row; align-items: flex-start; }
+  .detail-actions { flex: 1; }
+  .catalog { grid-template-columns: 1fr; }
+  .book-card { gap: 14px; }
+  #stats-bar { gap: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

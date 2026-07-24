@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stacks — Library</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#" id="nav-browse" class="brand">
+        <span class="brand-name">Stacks</span>
+        <span class="brand-tag">Catalog</span>
+      </a>
+      <a href="#" id="nav-add" class="btn btn-primary">+ Add book</a>
+    </div>
+  </header>
+
+  <!-- VIEW: Browse -->
+  <div id="view-browse">
+    <div id="data-tools">
+      <button type="button" id="export-btn" class="btn btn-ghost">Export JSON</button>
+      <button type="button" id="import-btn" class="btn btn-ghost">Import JSON</button>
+      <button type="button" id="reset-btn" class="btn btn-ghost">Reset library</button>
+      <input type="file" id="import-file" accept="application/json,.json" hidden>
+    </div>
+
+    <div id="stats-bar"></div>
+
+    <div id="controls">
+      <input type="text" id="search" placeholder="Search by title or author">
+      <select id="filter-genre">
+        <option value="">All Genres</option>
+      </select>
+      <select id="filter-availability">
+        <option value="">All</option>
+        <option value="available">Available</option>
+        <option value="borrowed">Borrowed</option>
+      </select>
+      <select id="sort">
+        <option value="title-asc">Title (A–Z)</option>
+        <option value="title-desc">Title (Z–A)</option>
+        <option value="author-asc">Author (A–Z)</option>
+        <option value="author-desc">Author (Z–A)</option>
+        <option value="year-desc">Year (newest)</option>
+        <option value="year-asc">Year (oldest)</option>
+      </select>
+    </div>
+
+    <p id="book-count"></p>
+    <div id="book-list"></div>
+  </div>
+
+  <!-- VIEW: Book Detail -->
+  <div id="view-detail" style="display:none">
+    <a href="#" id="back-to-browse" class="backlink">← Back to library</a>
+    <div id="book-detail"></div>
+    <div id="borrow-section"></div>
+  </div>
+
+  <!-- VIEW: Add / Edit Form -->
+  <div id="view-form" style="display:none">
+    <a href="#" id="back-from-form" class="backlink">← Back to library</a>
+    <h2 id="form-heading">Add Book</h2>
+    <form id="book-form">
+      <label>Title <input type="text" id="f-title" required></label>
+      <label>Author <input type="text" id="f-author" required></label>
+      <label>Genre <input type="text" id="f-genre" required></label>
+      <label>ISBN <input type="text" id="f-isbn"></label>
+      <label>Year <input type="number" id="f-year"></label>
+      <label>Description <textarea id="f-description"></textarea></label>
+      <button type="submit" class="btn btn-primary">Save book</button>
+    </form>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
